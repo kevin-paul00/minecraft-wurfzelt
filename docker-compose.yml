@@ -1,0 +1,62 @@
+services:
+  mc:
+    image: itzg/minecraft-server
+    container_name: "${MC_CONTAINER_NAME}"
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      VERSION: "${MC_VERSION}"
+      TYPE: "PAPER"
+      MEMORY: "4G"
+      # Baseline plugins
+      PLUGINS: >-
+        https://cdn.modrinth.com/data/Vebnzrzj/versions/OrIs0S6b/LuckPerms-Bukkit-5.5.17.jar,
+        https://cdn.modrinth.com/data/Lu3KuzdV/versions/HD2IvrxS/CoreProtect-CE-23.1.jar,
+        https://cdn.modrinth.com/data/3wmN97b8/versions/fw2C2Wui/multiverse-core-5.4.0.jar,
+        https://cdn.modrinth.com/data/fALzjamp/versions/P3y2MXnd/Chunky-Bukkit-1.4.40.jar,
+        https://cdn.modrinth.com/data/wJQfHhxh/versions/teRNK6V9/Plan-5.6-build-2965.jar
+      DIFFICULTY: "${MC_DIFFICULTY}"
+      MODE: survival
+      OPS: "${MC_OPS}"
+      MOTD: "${MC_SERVER_NAME}"
+      ENABLE_WHITELIST: true
+      WHITELIST: "${MC_WHITELIST_PLAYERS}"
+    volumes:
+      - mc-paper-data:/data
+    networks:
+      - mc-backend
+      - default
+      - web # Für den Plan-Service
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:11.4
+    container_name: "${DB_CONTAINER_NAME}"
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASS}"
+      MARIADB_DATABASE: "${DB_USER_DB}"
+      MARIADB_USER: "${DB_USER_NAME}"
+      MARIADB_PASSWORD: "${DB_USER_PASS}"
+    volumes:
+      - mc-db-data:/var/lib/mysql
+    networks:
+      - mc-backend
+
+volumes:
+  mc-paper-data:
+    external: true
+    name: mc-paper-data
+  mc-db-data:
+    external: true
+    name: mc-db-data
+
+networks:
+  mc-backend:
+   internal: true
+  web:
+    external: true
+    name: npm
