@@ -29,7 +29,7 @@ services:
     networks:
       - mc-backend
       - default
-      - web # Für den Plan-Service
+      - web # For Access to Plan
     depends_on:
       - db
 
@@ -49,14 +49,14 @@ services:
 volumes:
   mc-paper-data:
     external: true
-    name: mc-paper-data
+    name: "${MC_VOLUME_NAME}"
   mc-db-data:
     external: true
-    name: mc-db-data
+    name: "${DB_VOLUME_NAME}"
 
 networks:
   mc-backend:
    internal: true
   web:
     external: true
-    name: npm
+    name: "${WEB_NETWORK_NAME}"
